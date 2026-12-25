@@ -1,0 +1,149 @@
+# dsh-conv-bridge · 对话互通
+
+安卓 DSHA 和 Windows DSH 之间，把会话打通：**互相看得见，接着聊得下去，搬得过来。**
+
+同一份插件装在两边，各自在 `47800` 端口开一个局域网接口。配一次对，之后：
+
+| 能力 | 说明 |
+|---|---|
+| 互看 | 手机上能看到电脑上的全部会话（标题 + 最近记录），反过来也一样 |
+| 续聊 | 在手机上给电脑那条会话说一句话，话**发到电脑上执行**，工具、文件、审批都还在电脑那边 |
+| 搬运 | 对面不支持外部发消息时，把整段对话搬到本机新建一条会话继续，不丢上下文 |
+
+它是 DSH 组合包（bundle），纯 JavaScript、零依赖，安卓和 Windows 用的是同一个包。
+
+```
+安卓 DSHA ──┐                      ┌── Windows DSH
+            ├── 47800 / 局域网 ────┤
+  面板 / 模型工具 ←── 配对令牌 ──→  /v1/conversations
+```
+
+## 装
+
+### Windows（桌面版 dsh）
+
+```bash
+# 解压后，在插件目录里执行（把 <目录> 换成实际路径）
+dsh plugin --profile web add <目录>
+# 桌面端把 --profile web 换成 --profile desktop（装之前先把桌面端退出）
+```
+
+确认装上了：
+
+```bash
+dsh --profile web --dump-config | grep conv-bridge
+# - id: conv-bridge
+#   name: dsh-conv-bridge
+```
+
+重启（或热重载）dsh，插件就会在 `http://本机IP:47800` 上跑起来。浏览器打开这个地址能看到状态页。
+
+### 安卓（DSHA）
+
+设置 → 插件 → **导入插件包** → 选 `对话互通插件-1.0.0.zip` → 启用 → 重启引擎。
+
+装好后在 **插件详情 → 面板** 里会多一个「对话互通」页（也可以在会话抽屉的插件面板里找到）。
+
+### 不装宿主，单独跑
+
+```bash
+node index.js
+# [conv-bridge] 独立模式 http://192.168.x.x:47800 配对码 ABC123
+```
+
+这种模式没有会话（没有宿主可对接），只能当中转和调试用。
+
+## 用
+
+1. 两台设备连**同一个 Wi-Fi**。
+2. 在一台上打开「对话互通」面板，记下**配对码**（6 位，状态页/面板上都写着）。
+3. 在另一台的面板里填「对方地址 + 对方配对码」→ 点**配对**。两边会各自记下对方，之后就不用再填。
+4. 点已配对设备 → 会话列表 → 点一条 → 输入框里接着聊。
+
+也可以在对话里直接跟模型说：
+
+> 看看手机上「整理下载目录」那条会话说到哪了，接着把剩下的做完。
+
+模型会调 `bridge_*` 工具完成（见下）。
+
+## 接口
+
+除 `/bridge/info`、`/bridge/pair` 外都要带令牌：`X-Bridge-Token: <令牌>`。
+本机令牌在 `$DSH_HOME/conv-bridge/device.json`；对端令牌在配对时自动存进 `peers.json`。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/bridge/info` | 设备号/名字/平台/会话数/地址（公开，不含令牌） |
+| GET | `/bridge/state` | 本机状态 + 对端 + 镜像 + 对接诊断 |
+| POST | `/bridge/pair` | 对方来配对（要配对码） |
+| POST | `/bridge/pair/remote` | 主动去配对 `{base, code}` |
+| GET | `/bridge/peers` | 已配对设备 |
+| DELETE | `/bridge/peers/{id}` | 解除配对 |
+| POST | `/bridge/discover` | 局域网发现，`{scan:true}` 时全量扫端口 |
+| POST | `/bridge/code/rotate` | 换配对码 |
+| GET | `/v1/conversations` | 本机会话列表 |
+| GET | `/v1/conversations/{id}` | 单条会话 |
+| GET | `/v1/conversations/{id}/messages?limit=40` | 最近记录（已滤掉 system-reminder） |
+| POST | `/v1/conversations/{id}/messages` | `{text, timeoutMs}` 往这条会话说一句并等回答 |
+| GET | `/bridge/peer/{id}/conversations` | 代理：看对端会话列表 |
+| GET | `/bridge/peer/{id}/conversations/{cid}/messages` | 代理：看对端记录 |
+| POST | `/bridge/peer/{id}/conversations/{cid}/messages` | 代理：在对端会话里说一句 |
+| POST | `/bridge/peer/{id}/conversations/{cid}/handoff` | 把对端会话搬到本机新建一条 |
+| POST | `/bridge/sync` | 拉对端会话到本机镜像 `{peerId?, limit?}` |
+| GET | `/bridge/mirror` | 本机镜像 |
+| GET | `/bridge/diag` | 对接诊断（认没认出会话服务、用的哪个方法） |
+
+会话记录的格式统一成：
+
+```json
+{ "role": "user | assistant", "text": "...", "time": 1798209320741, "turn": 3 }
+```
+
+## 给模型的工具
+
+装进宿主后注册 6 个工具（宿主没开工具注册表时会跳过，不影响 HTTP 接口）：
+
+`bridge_peers`、`bridge_conversations`、`bridge_read`、`bridge_send`、`bridge_handoff`、`bridge_sync`。
+语义和上表一致：不带 `peer` 就是本机，带 `peer` 就是对端。
+
+## 安全
+
+- 局域网明文 HTTP，**只该在你自己信得过的网里开**。要跨公网用 Tailscale / WireGuard 这类组网，别把 47800 直接映射到公网。
+- 进门的凭证是 6 位配对码，连错 5 次锁 60 秒；配对成功才下发长令牌，令牌只存在两台设备的本地文件里。
+- 别人能做的只有：看会话、往会话里发话、拉镜像。删不了会话、改不了配置、碰不到文件。
+- Windows 第一次跑会弹防火墙询问，放行「专用网络」即可（UDP 47801 是自动发现，TCP 47800 是接口）。
+
+## 数据放在哪
+
+`$DSH_HOME/conv-bridge/`（安卓是 DSHA 的 `files/dsh-home/conv-bridge/`）：
+
+| 文件 | 内容 |
+|---|---|
+| `device.json` | 本机 id、名字、配对码、本地令牌 |
+| `peers.json` | 已配对设备与它们发给我们的令牌 |
+| `mirror.json` | 对端会话的只读镜像（每台最多 40 条会话 × 最近 40 条消息） |
+| `config.json` | 可选，覆盖默认端口等（见 `config.example.json`） |
+
+镜像永远不当真源：真正的对话只存在它原来那台机器上。
+
+## 兼容与边界
+
+- 需要 dsh **0.2.2 及以上**（桌面版 0.3.x 也行）：两边都有 `sessionController` 会话服务，`list / events / prompt / wait` 一致。
+- 老版本或别家实现没这个服务时，按名字探测能保住只读能力；发消息能力没有就明确报错，不会假装成功。
+- 一条会话同一时刻只该在一处写：两边同时往同一条会话发话，会按宿主自己的队列顺序排队，不保证交替。
+- 镜像是「按需拉取」，不是实时推送；面板里点开对端会话时看的是实时记录（对面在线的话）。
+- 安卓端要保证 DSHA 在后台不被系统杀，否则对端连不上（连不上时会退到镜像，并如实说明）。
+
+## 排错
+
+```bash
+curl http://127.0.0.1:47800/bridge/diag
+```
+
+- `service: ""` → 没认出宿主会话服务，看 `candidates` 里有什么，把这个列表发出来。
+- `EADDRINUSE` → 端口被占（另一个 dsh 实例还开着？），改 `config.json` 里的 `port`。
+- 对端连不上 → 两边 `ping` 一下，确认同一网段、防火墙放行、对方插件在跑；安卓上先确认 DSHA 没被系统冻结。
+
+## 许可
+
+MIT。

@@ -1,16 +1,4 @@
-# v1.0.1 发布说明
-
-> 用法：GitHub 仓库页 → **Releases** → **Draft a new release** →
-> Tag 填 `v1.0.1`、标题填 `v1.0.1 · 对话互通（安卓 DSHA ↔ Windows DSH）`、
-> 正文复制下面「发布正文」整段 → 附件拖入 `对话互通插件-1.0.1.zip` → **Publish release**。
-
-Tag：`v1.0.1`
-附件：`对话互通插件-1.0.1.zip`（49,242 字节，md5 `6ef951044304bf33d9b0eb6b115c376e`）
-目标提交：`main` 最新
-
----
-
-## 发布正文
+# v1.0.1 · 对话互通（安卓 DSHA ↔ Windows DSH）
 
 **安卓 DSHA ↔ Windows DSH 对话互通，1.0.1。**
 
@@ -37,8 +25,9 @@ Tag：`v1.0.1`
 
 ### 校验
 
-- 49,242 字节
-- md5 `6ef951044304bf33d9b0eb6b115c376e`
-- sha256 `18118f3a8fc1e9de536d7abbd3615072d68780bf90839ec9d3f5500fd0f15934`
+附件由 CI 在打 tag 时现场打包，下面这条以仓库 Release 页面显示的为准：
 
-MIT，零依赖，纯 JavaScript。接口、安全问题、数据目录见 README。
+- 文件：`对话互通插件-1.0.1.zip`
+- 源码同版本 md5：`6ef951044304bf33d9b0eb6b115c376e`（本地打包，仅作参考）
+
+MIT，零依赖，纯 JavaScript。接口、安全问题、1数据目录见 README。

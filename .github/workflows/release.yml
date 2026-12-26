@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - "package.json"
+      - "README.md"
+      - "CHANGELOG.md"
       - "RELEASE_NOTES_*.md"
       - ".github/workflows/release.yml"
 

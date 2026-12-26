@@ -30,4 +30,4 @@
 - 文件：`对话互通插件-1.0.1.zip`
 - 源码同版本 md5：`6ef951044304bf33d9b0eb6b115c376e`（本地打包，仅作参考）
 
-MIT，零依赖，纯 JavaScript。接口、安全问题、1数据目录见 README。
+MIT，零依赖，纯 JavaScript。接口、安全问题、数据目录见 README。

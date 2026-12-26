@@ -1,6 +1,6 @@
 {
   "name": "dsh-conv-bridge",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "安卓 DSHA 与 Windows DSH 的对话互通插件：局域网自动发现 + 配对码，互看会话、跨设备续聊、把对话搬到另一台机器继续。零依赖，两边同一份代码。",
   "type": "module",
   "main": "index.js",

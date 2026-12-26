@@ -28,7 +28,7 @@ jobs:
       - name: 打包
         run: |
           VERSION="${{ steps.meta.outputs.version }}"
-          zip -qr "对话互通插件-$VERSION.zip" \
+          zip -qr "dsh-conv-bridge-$VERSION.zip" \
             package.json cordis.patch.yml index.js lib \
             README.md CHANGELOG.md LICENSE config.example.json tests 安装-Windows.bat
           ls -l *.zip
@@ -40,6 +40,6 @@ jobs:
           tag_name: v${{ steps.meta.outputs.version }}
           name: v${{ steps.meta.outputs.version }} · 对话互通（安卓 DSHA ↔ Windows DSH）
           body_path: RELEASE_NOTES_v${{ steps.meta.outputs.version }}.md
-          files: 对话互通插件-*.zip
+          files: dsh-conv-bridge-*.zip
           draft: false
           fail_on_unmatched_files: true

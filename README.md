@@ -26,6 +26,9 @@
 `profile "desktop" is managed exclusively by the Electron application`），**只能在 App 里装**：
 
 1. 把插件包解压到一个固定位置，比如 `D:\dsh-conv-bridge`（解压后这个目录里应该直接有 `package.json`、`index.js`、`lib`）。
+   包从哪来：本仓库的
+   [main.zip](https://github.com/xiaoyudedouge/dsh-conv-bridge/archive/refs/heads/main.zip)
+   （浏览器直接下载，不用 git；解压后文件夹叫 `dsh-conv-bridge-main`，指它就行）。
 2. App 里打开 **设置 → 插件 → 添加插件 → 安装第三方插件**。
 3. 在「包名或地址」里填**本地目录路径**：`D:\dsh-conv-bridge`。
 4. 装完按提示重启 DSH。
@@ -159,10 +162,21 @@ curl http://127.0.0.1:47800/bridge/diag
 
 | 日志里看到 | 原因 | 怎么办 |
 |---|---|---|
-| `git: command not found` / `spawn git ENOENT` | 装了 Git 依赖但没有 git（用 GitHub 地址装必踩） | 装 [Git for Windows](https://git-scm.com/download/win) 后重试，或改用本地目录安装 |
+| `'git' is not recognized as an internal or external command` | 用 GitHub 地址装时 pnpm 要调 `git ls-remote`，而 App 进程里找不到 git | 见下面两种情况——多半不是没装 Git，是 App 没看见它 |
 | `ETIMEDOUT` / `ECONNRESET` / `could not read Username` | 连不上 GitHub | 挂代理后重试，或改用本地目录安装 |
 | `not a directory` / `ENOENT package.json` | 路径填到了 zip 文件或上一层目录 | 填**解压后**、里面直接有 `package.json` 的那个目录 |
 | `not-bundle` | 选的不是插件包根目录 | 确认 `package.json` 里有 `"dsh": { "bundle": { "patch": "./cordis.patch.yml" } }` |
+
+关于 `git` 那条，先分清两种情况：
+
+- **本机根本没装 Git** → 装 [Git for Windows](https://git-scm.com/download/win) 后重试，或直接用本地目录装。
+- **已经装了 Git，命令行里 `git --version` 正常，App 里却还报认不出 git** →
+  是 App 进程的 PATH 没带 `C:\Program Files\Git\cmd`。把这一行加进**系统**环境变量 Path，
+  然后**完全退出 DSH 再重开**（只关窗口不够，要退出托盘里的进程），再重试。
+  嫌麻烦就走本地目录安装，完全不碰 git。
+
+另外，`ETIMEDOUT` 说明连 GitHub 本身就不稳（国内直连常见），这种时候无论有没有 git 都会失败，
+最省事的就是本地目录。
 
 ## 许可
 

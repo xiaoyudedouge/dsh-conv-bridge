@@ -3,32 +3,57 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
-echo ==== 对话互通插件 · 装进 Windows 上的 dsh ====
+echo ============================================================
+echo   对话互通插件 · Windows 安装
+echo ============================================================
 echo.
-echo 注意：装之前先把 dsh / 桌面端完全退出。
+echo 这个文件夹的路径（桌面版 App 里要填的就是它）：
+echo   %~dp0
 echo.
 
 where dsh >nul 2>nul
-if errorlevel 1 (
-  echo 没找到 dsh 命令。先在 PowerShell / CMD 里装：
-  echo    npm i -g @deepseek-ai/dsh
-  pause
-  exit /b 1
-)
+if errorlevel 1 goto NODSH
 
-echo 正在装进 web profile ...
-dsh plugin --profile web add .
-if errorlevel 1 (
-  echo.
-  echo web profile 没成功。如果你平时用的是 desktop profile，先退出桌面端再运行：
-  echo    dsh plugin --profile desktop add .
-  pause
-  exit /b 1
-)
+echo [1/3] 先试命令行版 dsh（web profile）...
+dsh plugin --profile web add "%~dp0." > "%TEMP%\conv-bridge-install.log" 2>&1
+if errorlevel 1 goto FAILED
 
-echo.
-echo 装好了。确认一下：
+echo [2/3] 装好了，检查配置：
 dsh --profile web --dump-config | findstr /C:"conv-bridge"
 echo.
-echo 然后重启 dsh，浏览器打开 http://127.0.0.1:47800 就能看到状态页。
+echo [3/3] 完成。重启 dsh 后打开 http://127.0.0.1:47800 能看到状态页。
 pause
+exit /b 0
+
+:FAILED
+echo 命令行安装没成功，最后几行是：
+echo ------------------------------------------------------------
+powershell -NoProfile -Command "Get-Content -Path \"$env:TEMP\conv-bridge-install.log\" -Tail 12"
+echo ------------------------------------------------------------
+echo.
+echo 如果你用的是 DSH 桌面版 App，这样装（命令行改不动桌面版的 profile）：
+echo   1. 打开 App  → 设置 → 插件 → 添加插件 → 安装第三方插件
+echo   2. 在「包名或地址」里粘贴这一行的路径：
+echo        %~dp0
+echo   3. 按提示重启 DSH
+echo.
+echo 想用 GitHub 地址装的话，本机必须先装 Git（https://git-scm.com/download/win），
+echo 否则 pnpm 解析 Git 依赖会报 git: command not found。
+echo   地址：https://github.com/xiaoyudedouge/dsh-conv-bridge
+echo.
+pause
+exit /b 1
+
+:NODSH
+echo 没找到 dsh 命令，说明这台机器没装命令行版 dsh。
+echo.
+echo 用桌面版 App 的话，这样装：
+echo   1. 打开 App → 设置 → 插件 → 添加插件 → 安装第三方插件
+echo   2. 在「包名或地址」里粘贴这一行的路径：
+echo        %~dp0
+echo   3. 按提示重启 DSH
+echo.
+echo 想在命令行里用 dsh，先装：npm i -g @deepseek-ai/dsh
+echo.
+pause
+exit /b 1

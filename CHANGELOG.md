@@ -1,5 +1,20 @@
 # 更新记录
 
+## 1.0.1 — 2026-12-26
+
+**只改文档和安装脚本，代码与 1.0.0 一致（自测仍 46 项全绿）。**
+
+- 修正 Windows 装法：桌面版 dsh 的 `desktop` profile 由 Electron 托管，命令行
+  `dsh plugin --profile desktop` 会被拒绝（`profile "desktop" is managed exclusively by the Electron application`）。
+  桌面版只能在 App 里装：设置 → 插件 → 添加插件 → 安装第三方插件 → 填**本地目录路径**。
+- 写明「用 GitHub 地址安装需要本机有 git」：dsh 走 pnpm，pnpm 解析 Git 依赖时会调
+  `git ls-remote`，没有 git 就报 `git: command not found`，界面显示「安装命令失败」。
+- 新增排错表：`git: command not found` / 网络超时 / 路径填错 / `not-bundle`
+  分别怎么办，并给出 pnpm 日志位置
+  `%USERPROFILE%\.dsh\profiles\<profile>\.plugin-manager\logs\operation-*\pnpm.log`。
+- `安装-Windows.bat` 重写：先判断是不是桌面版（执行不了就提示去 App 里装），
+  只有命令行版（web profile）才真的执行 `dsh plugin add`。
+
 ## 1.0.0 — 2026-12-25
 
 **第一版：安卓 DSHA ↔ Windows DSH 会话互通。**

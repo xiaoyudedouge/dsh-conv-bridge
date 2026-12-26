@@ -20,27 +20,35 @@
 
 ## 装
 
-### Windows（桌面版 dsh）
+### Windows（桌面版 dsh，也就是 DSH 那个 App）
+
+桌面版的 `desktop` profile 由 App 自己管着，命令行改不动它（会报
+`profile "desktop" is managed exclusively by the Electron application`），**只能在 App 里装**：
+
+1. 把插件包解压到一个固定位置，比如 `D:\dsh-conv-bridge`（解压后这个目录里应该直接有 `package.json`、`index.js`、`lib`）。
+2. App 里打开 **设置 → 插件 → 添加插件 → 安装第三方插件**。
+3. 在「包名或地址」里填**本地目录路径**：`D:\dsh-conv-bridge`。
+4. 装完按提示重启 DSH。
+
+> 想用 `https://github.com/xiaoyudedouge/dsh-conv-bridge` 这种地址装也可以，但**本机必须先装 Git**
+> （dsh 用 pnpm 装 Git 依赖，pnpm 会调 `git ls-remote` 解析提交，没有 git 就直接失败），而且要能连上 GitHub。
+> 国内网络不稳时优先用本地目录。
+
+### Windows（命令行版 dsh，web profile）
 
 ```bash
-# 解压后，在插件目录里执行（把 <目录> 换成实际路径）
-dsh plugin --profile web add <目录>
-# 桌面端把 --profile web 换成 --profile desktop（装之前先把桌面端退出）
-```
+dsh plugin --profile web add D:\dsh-conv-bridge
 
-确认装上了：
-
-```bash
 dsh --profile web --dump-config | grep conv-bridge
 # - id: conv-bridge
 #   name: dsh-conv-bridge
 ```
 
-重启（或热重载）dsh，插件就会在 `http://本机IP:47800` 上跑起来。浏览器打开这个地址能看到状态页。
+装好后重启 dsh，插件就在 `http://本机IP:47800` 上跑起来。浏览器打开这个地址能看到状态页。
 
 ### 安卓（DSHA）
 
-设置 → 插件 → **导入插件包** → 选 `对话互通插件-1.0.0.zip` → 启用 → 重启引擎。
+设置 → 插件 → **导入插件包** → 选 `对话互通插件-1.0.1.zip` → 启用 → 重启引擎。
 
 装好后在 **插件详情 → 面板** 里会多一个「对话互通」页（也可以在会话抽屉的插件面板里找到）。
 
@@ -143,6 +151,18 @@ curl http://127.0.0.1:47800/bridge/diag
 - `service: ""` → 没认出宿主会话服务，看 `candidates` 里有什么，把这个列表发出来。
 - `EADDRINUSE` → 端口被占（另一个 dsh 实例还开着？），改 `config.json` 里的 `port`。
 - 对端连不上 → 两边 `ping` 一下，确认同一网段、防火墙放行、对方插件在跑；安卓上先确认 DSHA 没被系统冻结。
+
+### 插件装不上（App 里报「安装命令失败」）
+
+点「查看安装详情」看 pnpm 的输出；完整日志在同一目录下的
+`%USERPROFILE%\.dsh\profiles\<profile>\.plugin-manager\logs\operation-*\pnpm.log`。
+
+| 日志里看到 | 原因 | 怎么办 |
+|---|---|---|
+| `git: command not found` / `spawn git ENOENT` | 装了 Git 依赖但没有 git（用 GitHub 地址装必踩） | 装 [Git for Windows](https://git-scm.com/download/win) 后重试，或改用本地目录安装 |
+| `ETIMEDOUT` / `ECONNRESET` / `could not read Username` | 连不上 GitHub | 挂代理后重试，或改用本地目录安装 |
+| `not a directory` / `ENOENT package.json` | 路径填到了 zip 文件或上一层目录 | 填**解压后**、里面直接有 `package.json` 的那个目录 |
+| `not-bundle` | 选的不是插件包根目录 | 确认 `package.json` 里有 `"dsh": { "bundle": { "patch": "./cordis.patch.yml" } }` |
 
 ## 许可
 

@@ -20,15 +20,18 @@
 
 ## 装
 
+### 下载
+
+[最新 Release](https://github.com/xiaoyudedouge/dsh-conv-bridge/releases/latest) 里的
+`dsh-conv-bridge-<版本>.zip` 就是安装包，解压即用；或者用仓库源码
+[main.zip](https://github.com/xiaoyudedouge/dsh-conv-bridge/archive/refs/heads/main.zip)。
+
 ### Windows（桌面版 dsh，也就是 DSH 那个 App）
 
 桌面版的 `desktop` profile 由 App 自己管着，命令行改不动它（会报
 `profile "desktop" is managed exclusively by the Electron application`），**只能在 App 里装**：
 
-1. 把插件包解压到一个固定位置，比如 `D:\dsh-conv-bridge`（解压后这个目录里应该直接有 `package.json`、`index.js`、`lib`）。
-   包从哪来：本仓库的
-   [main.zip](https://github.com/xiaoyudedouge/dsh-conv-bridge/archive/refs/heads/main.zip)
-   （浏览器直接下载，不用 git；解压后文件夹叫 `dsh-conv-bridge-main`，指它就行）。
+1. 把安装包解压到一个固定位置，比如 `D:\dsh-conv-bridge`（解压后这个目录里应该直接有 `package.json`、`index.js`、`lib`）。
 2. App 里打开 **设置 → 插件 → 添加插件 → 安装第三方插件**。
 3. 在「包名或地址」里填**本地目录路径**：`D:\dsh-conv-bridge`。
 4. 装完按提示重启 DSH。
@@ -51,7 +54,7 @@ dsh --profile web --dump-config | grep conv-bridge
 
 ### 安卓（DSHA）
 
-设置 → 插件 → **导入插件包** → 选 `对话互通插件-1.0.1.zip` → 启用 → 重启引擎。
+设置 → 插件 → **导入插件包** → 选 `dsh-conv-bridge-1.0.2.zip` → 启用 → 重启引擎。
 
 装好后在 **插件详情 → 面板** 里会多一个「对话互通」页（也可以在会话抽屉的插件面板里找到）。
 

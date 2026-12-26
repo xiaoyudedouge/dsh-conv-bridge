@@ -20,11 +20,25 @@
 
 ## 装
 
-### 下载
+### 一行地址装（推荐，不用 git、不用解压）
+
+App / DSHA 的「添加插件」输入框里粘这一行就行——它是个 tarball 地址，pnpm 直接下载解包，
+不会走 `git ls-remote`，所以没装 Git、GitHub 网页也打不开都不影响：
+
+```
+https://github.com/xiaoyudedouge/dsh-conv-bridge/archive/refs/tags/v1.0.2.tar.gz
+```
+
+> 注意别填 `https://github.com/xiaoyudedouge/dsh-conv-bridge` 这种「仓库主页」地址：
+> 它不是 git 仓库地址也不是 tarball，npm 会直接报
+> `a URL must point at a git repository or a tarball`。
+
+### 下载压缩包
 
 [最新 Release](https://github.com/xiaoyudedouge/dsh-conv-bridge/releases/latest) 里的
 `dsh-conv-bridge-<版本>.zip` 就是安装包，解压即用；或者用仓库源码
-[main.zip](https://github.com/xiaoyudedouge/dsh-conv-bridge/archive/refs/heads/main.zip)。
+[main.zip](https://github.com/xiaoyudedouge/dsh-conv-bridge/archive/refs/heads/main.zip)，
+也可以走下面的本地目录安装。
 
 ### Windows（桌面版 dsh，也就是 DSH 那个 App）
 
@@ -36,14 +50,16 @@
 3. 在「包名或地址」里填**本地目录路径**：`D:\dsh-conv-bridge`。
 4. 装完按提示重启 DSH。
 
-> 想用 `https://github.com/xiaoyudedouge/dsh-conv-bridge` 这种地址装也可以，但**本机必须先装 Git**
-> （dsh 用 pnpm 装 Git 依赖，pnpm 会调 `git ls-remote` 解析提交，没有 git 就直接失败），而且要能连上 GitHub。
-> 国内网络不稳时优先用本地目录。
+> 这一格也可以直接粘上面那个 **tarball 地址**（不用先解压）；只有粘 `github:owner/repo`
+> 或 `git+https://…` 这类写法才会走 git，那时本机必须有 Git 且能连上 GitHub。
 
 ### Windows（命令行版 dsh，web profile）
 
 ```bash
 dsh plugin --profile web add D:\dsh-conv-bridge
+
+# 或者直接吃 tarball，不用解压：
+dsh plugin --profile web add https://github.com/xiaoyudedouge/dsh-conv-bridge/archive/refs/tags/v1.0.2.tar.gz
 
 dsh --profile web --dump-config | grep conv-bridge
 # - id: conv-bridge
@@ -54,7 +70,8 @@ dsh --profile web --dump-config | grep conv-bridge
 
 ### 安卓（DSHA）
 
-设置 → 插件 → **导入插件包** → 选 `dsh-conv-bridge-1.0.2.zip` → 启用 → 重启引擎。
+DSHA 的插件页右上角 **添加插件** 里，粘那个 tarball 地址即可（和桌面版同一行）；也可以先
+解压 `dsh-conv-bridge-1.0.2.zip` 再填本机目录路径。装完启用插件 → 重启引擎。
 
 装好后在 **插件详情 → 面板** 里会多一个「对话互通」页（也可以在会话抽屉的插件面板里找到）。
 
@@ -158,28 +175,25 @@ curl http://127.0.0.1:47800/bridge/diag
 - `EADDRINUSE` → 端口被占（另一个 dsh 实例还开着？），改 `config.json` 里的 `port`。
 - 对端连不上 → 两边 `ping` 一下，确认同一网段、防火墙放行、对方插件在跑；安卓上先确认 DSHA 没被系统冻结。
 
-### 插件装不上（App 里报「安装命令失败」）
+### 插件装不上（App 里报「安装命令失败」/「无法识别这个包名或地址」）
 
 点「查看安装详情」看 pnpm 的输出；完整日志在同一目录下的
 `%USERPROFILE%\.dsh\profiles\<profile>\.plugin-manager\logs\operation-*\pnpm.log`。
 
-| 日志里看到 | 原因 | 怎么办 |
+| 日志/提示里看到 | 原因 | 怎么办 |
 |---|---|---|
-| `'git' is not recognized as an internal or external command` | 用 GitHub 地址装时 pnpm 要调 `git ls-remote`，而 App 进程里找不到 git | 见下面两种情况——多半不是没装 Git，是 App 没看见它 |
+| `a URL must point at a git repository or a tarball` | 填的是仓库主页地址，既不是 git 地址也不是 tarball | 改填 `.tar.gz` 结尾的 tarball 地址，或填本地目录 |
+| `'git' is not recognized as an internal or external command` | 用 git 类地址装，而 App 进程里找不到 git | 改用 tarball 地址或本地目录；非要走 git 见下方 |
 | `ETIMEDOUT` / `ECONNRESET` / `could not read Username` | 连不上 GitHub | 挂代理后重试，或改用本地目录安装 |
 | `not a directory` / `ENOENT package.json` | 路径填到了 zip 文件或上一层目录 | 填**解压后**、里面直接有 `package.json` 的那个目录 |
 | `not-bundle` | 选的不是插件包根目录 | 确认 `package.json` 里有 `"dsh": { "bundle": { "patch": "./cordis.patch.yml" } }` |
 
-关于 `git` 那条，先分清两种情况：
+非要走 git 类地址时的两种情况：
 
-- **本机根本没装 Git** → 装 [Git for Windows](https://git-scm.com/download/win) 后重试，或直接用本地目录装。
+- **本机根本没装 Git** → 装 [Git for Windows](https://git-scm.com/download/win) 后重试，或直接用 tarball / 本地目录。
 - **已经装了 Git，命令行里 `git --version` 正常，App 里却还报认不出 git** →
   是 App 进程的 PATH 没带 `C:\Program Files\Git\cmd`。把这一行加进**系统**环境变量 Path，
   然后**完全退出 DSH 再重开**（只关窗口不够，要退出托盘里的进程），再重试。
-  嫌麻烦就走本地目录安装，完全不碰 git。
-
-另外，`ETIMEDOUT` 说明连 GitHub 本身就不稳（国内直连常见），这种时候无论有没有 git 都会失败，
-最省事的就是本地目录。
 
 ## 许可
 

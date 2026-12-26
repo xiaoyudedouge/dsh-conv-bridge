@@ -4,11 +4,16 @@
 
 **修发布链路，代码与 1.0.0 一致（46 项自测全绿）。**
 
-- 仓库加了 `.github/workflows/release.yml`：`package.json` 版本一变（或改发布说明），
+- 仓库加了 `.github/workflows/release.yml`：`package.json` 版本一变（或改 README/CHANGELOG/发布说明），
   CI 自动按该版本打包、打 tag、建 Release 并上传附件，不用手点。
 - CI 附件名改成 ASCII 的 `dsh-conv-bridge-<版本>.zip`：带中文的名字在上传 Release 附件时会被吞成
   `-1.0.1.zip`，所以发布产物统一用英文名，压缩包里内容不变。
 - 发布正文单独放 `RELEASE_NOTES_v<版本>.md`，由 CI 直接读成 Release 正文。
+- 找到最省事的装法并写进 README：直接粘 tarball 地址
+  `https://github.com/xiaoyudedouge/dsh-conv-bridge/archive/refs/tags/v1.0.2.tar.gz`，
+  pnpm 当远程包下载，不调 git，已实测装进 web profile 成功；
+  仓库主页地址（`https://github.com/owner/repo`）则会直接被拒，报
+  `a URL must point at a git repository or a tarball`——安卓 DSHA 上一模一样的提示就是填了这个。
 
 ## 1.0.1 — 2026-12-26
 
